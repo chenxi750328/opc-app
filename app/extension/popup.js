@@ -29,7 +29,7 @@ document.getElementById("aiBtn").addEventListener("click", async () => {
     result.textContent = data.answer || "无响应";
     result.style.display = "block";
     status.textContent = "✅ 完成";
-  } catch (e) {
+  } catch {
     status.textContent = "❌ 连接失败 — 请确保 opc-app 在 localhost:3100 运行";
   }
 });
@@ -59,7 +59,7 @@ document.getElementById("clipBtn").addEventListener("click", async () => {
     const clips = (await chrome.storage.local.get("clips")).clips || [];
     clips.unshift({ ...pageContent, time: new Date().toISOString() });
     await chrome.storage.local.set({ clips: clips.slice(0, 50) });
-  } catch (e) {
+  } catch {
     status.textContent = "❌ 请在普通网页上使用（非 chrome:// 页面）";
   }
 });

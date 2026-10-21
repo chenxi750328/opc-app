@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 
 const DIFY_API = process.env.DIFY_API_URL || "http://localhost:3002/v1";
 const DIFY_APP_KEY = process.env.DIFY_APP_KEY || "app-default";

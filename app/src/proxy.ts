@@ -21,6 +21,12 @@ export default async function proxy(req: NextRequest) {
 
   // Redirect unauthenticated to login
   if (!isLoggedIn) {
+    // API 调用返回机器可读的 401，而不是 307 跳到 /login HTML：
+    // 浏览器 fetch 默认跟随重定向，会拿到 200 的 HTML 页面，
+    // res.json() 直接抛错，前端无法识别未登录态（session 过期时内容库页会坏掉）。
+    if (path.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     return NextResponse.redirect(new URL("/login", req.url));
   }
 

@@ -18,6 +18,7 @@ model User {
 
   projects      Project[]
   apiKeys       ApiKey[]
+  contents      Content[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -37,6 +38,22 @@ model ApiKey {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
+}
+
+model Content {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String
+  tone      String
+  platform  String
+  status    String   @default("草稿")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
 }
 
 // === Auth.js models ===

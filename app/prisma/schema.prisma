@@ -19,6 +19,7 @@ model User {
   projects      Project[]
   apiKeys       ApiKey[]
   contents      Content[]
+  products      Product[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -54,6 +55,22 @@ model Content {
   updatedAt DateTime @updatedAt
 
   @@index([userId, createdAt])
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  type      String   // 电子书 | 模板 | 课程 | 工具 | 专栏
+  price     Int      // 单位：元
+  desc      String
+  status    String   @default("已上架") // 已上架 | 已下架
+  sales     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
 }
 
 // === Auth.js models ===

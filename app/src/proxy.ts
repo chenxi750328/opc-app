@@ -37,5 +37,7 @@ async function verify(token: string): Promise<boolean> {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // 排除全部 _next 内部路径：HMR WebSocket 和 RSC 载荷都不能进代理，
+  // 否则 upgrade 请求被 307 掉，握手失败 → 客户端不水合（页面卡在"加载中..."）。
+  matcher: ["/((?!_next|favicon.ico).*)"],
 };

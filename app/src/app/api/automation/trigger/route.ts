@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     });
     const data = await res.text();
     return NextResponse.json({ ok: true, response: data.slice(0, 200) });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 502 });
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 502 });
   }
 }

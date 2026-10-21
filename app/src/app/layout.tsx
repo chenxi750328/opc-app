@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import "./globals.css";
 
@@ -18,18 +19,18 @@ export default async function RootLayout({
     <html lang="zh-CN">
       <body className="bg-slate-950 text-slate-100 antialiased min-h-screen">
         <nav className="border-b border-slate-800 px-6 py-3 flex justify-between items-center">
-          <a href="/" className="font-bold text-lg text-sky-400">
+          <Link href="/" className="font-bold text-lg text-sky-400">
             OPC SaaS
-          </a>
+          </Link>
           <div className="flex gap-4 text-sm text-slate-400 items-center">
-            <a href="/pricing">定价</a>
+            <Link href="/pricing">定价</Link>
             {session ? (
               <>
-                <a href="/dashboard">控制台</a>
-                <a href="/dashboard/ai">AI 对话</a>
-                <a href="/dashboard/content">内容创作</a>
-                <a href="/dashboard/automation">自动化</a>
-                <a href="/dashboard/settings">设置</a>
+                <Link href="/dashboard">控制台</Link>
+                <Link href="/dashboard/ai">AI 对话</Link>
+                <Link href="/dashboard/content">内容创作</Link>
+                <Link href="/dashboard/automation">自动化</Link>
+                <Link href="/dashboard/settings">设置</Link>
                 <span className="text-slate-600">|</span>
                 <span className="text-slate-500">{session.email}</span>
                 <form action="/api/auth/logout" method="POST">
@@ -39,9 +40,9 @@ export default async function RootLayout({
                 </form>
               </>
             ) : (
-              <a href="/login" className="text-sky-400 hover:text-sky-300">
+              <Link href="/login" className="text-sky-400 hover:text-sky-300">
                 登录
-              </a>
+              </Link>
             )}
           </div>
         </nav>

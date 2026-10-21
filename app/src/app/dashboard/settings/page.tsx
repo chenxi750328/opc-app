@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 
+type SessionUser = { email: string; name?: string | null; plan: string };
+
 export default function SettingsPage() {
-  const [user, setUser] = useState<any>(null);
-  const [name, setName] = useState("");
+  const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/session").then(r => r.json()).then(u => {
-      if (u?.email) { setUser(u); setName(u.name || ""); }
+      if (u?.email) setUser(u);
     });
   }, []);
 
@@ -20,7 +21,7 @@ export default function SettingsPage() {
     });
     if (res.ok) {
       const d = await res.json();
-      setUser((prev: any) => ({ ...prev, plan: d.plan }));
+      setUser(prev => (prev ? { ...prev, plan: d.plan } : prev));
     }
   }
 

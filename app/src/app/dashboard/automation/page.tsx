@@ -40,8 +40,8 @@ export default function AutomationPage() {
       });
       const data = await res.json();
       setLogs((prev) => [`✅ ${event}: ${JSON.stringify(data)}`, ...prev]);
-    } catch (e: any) {
-      setLogs((prev) => [`❌ ${event}: ${e.message}`, ...prev]);
+    } catch (e) {
+      setLogs((prev) => [`❌ ${event}: ${(e as Error).message}`, ...prev]);
     }
   }
 
@@ -56,8 +56,8 @@ export default function AutomationPage() {
       });
       const data = await res.json();
       setLogs((prev) => [`✅ n8n 响应: ${JSON.stringify(data)}`, ...prev]);
-    } catch (e: any) {
-      setLogs((prev) => [`❌ ${e.message}`, ...prev]);
+    } catch (e) {
+      setLogs((prev) => [`❌ ${(e as Error).message}`, ...prev]);
     }
   }
 

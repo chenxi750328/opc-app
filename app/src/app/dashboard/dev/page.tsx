@@ -21,13 +21,13 @@ export default function DevToolsPage() {
 
   async function testApi(method: string, path: string, body: string | null) {
     try {
-      const opts: any = { method, headers: { "Content-Type": "application/json" } };
+      const opts: RequestInit = { method, headers: { "Content-Type": "application/json" } };
       if (body && method !== "GET") opts.body = body;
       const res = await fetch(path, opts);
       const data = await res.json();
       setTestResult(`${method} ${path}\nStatus: ${res.status}\n${JSON.stringify(data, null, 2)}`);
-    } catch (e: any) {
-      setTestResult(`Error: ${e.message}`);
+    } catch (e) {
+      setTestResult(`Error: ${(e as Error).message}`);
     }
   }
 
@@ -68,7 +68,7 @@ console.log(answer);`}
         <h2 className="font-semibold mb-3">API 参考</h2>
         <div className="space-y-2">
           {docs.map((d) => (
-            <div key={d.path} className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center gap-4">
+            <div key={`${d.method} ${d.path}`} className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center gap-4">
               <span className={`text-xs font-mono px-2 py-1 rounded ${d.method === "GET" ? "bg-green-900 text-green-300" : d.method === "POST" ? "bg-sky-900 text-sky-300" : "bg-red-900 text-red-300"}`}>
                 {d.method}
               </span>

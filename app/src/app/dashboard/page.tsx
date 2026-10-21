@@ -36,7 +36,10 @@ export default function DashboardPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchAll(); }, [fetchAll]);
+  // fetchAll awaits network I/O before any setState — the rule's sync-body
+  // heuristic doesn't see through the async boundary.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void fetchAll(); }, [fetchAll]);
 
   async function createProject(e: React.FormEvent) {
     e.preventDefault();

@@ -20,6 +20,7 @@ model User {
   apiKeys       ApiKey[]
   contents      Content[]
   products      Product[]
+  ecomProducts  EcommerceProduct[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -67,6 +68,22 @@ model Product {
   desc      String
   status    String   @default("已上架") // 已上架 | 已下架
   sales     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
+}
+
+model EcommerceProduct {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  platform  String   // Amazon | Shopify | Temu | AliExpress | eBay
+  price     Int      // 售价，单位：美分
+  cost      Int      // 单件成本，单位：美分
+  sales     Int      @default(0)
+  status    String   @default("在售") // 在售 | 停售
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

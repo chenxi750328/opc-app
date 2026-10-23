@@ -21,7 +21,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const body = await req.json().catch(() => null);
 
-  const data: { status?: string; price?: number; type?: string } = {};
+  const data: { status?: string; price?: number; type?: string; sales?: number } = {};
 
   if (body?.status !== undefined) {
     if (typeof body.status !== "string" || !STATUSES.includes(body.status)) {
@@ -43,6 +43,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ error: `产品类型须为：${TYPES.join("、")}` }, { status: 400 });
     }
     data.type = body.type;
+  }
+
+  if (body?.sales !== undefined) {
+    const sales = Number(body.sales);
+    if (!Number.isInteger(sales) || sales < 0 || sales > 1000000) {
+      return NextResponse.json({ error: "销量须为 0–1000000 之间的整数" }, { status: 400 });
+    }
+    data.sales = sales;
   }
 
   if (Object.keys(data).length === 0) {

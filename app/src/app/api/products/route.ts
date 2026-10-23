@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
   const type = typeof body?.type === "string" ? body.type.trim() : "";
   const desc = typeof body?.desc === "string" ? body.desc.trim() : "";
   const price = Number(body?.price);
+  const sales = body?.sales === undefined ? 0 : Number(body?.sales);
 
   if (!name || name.length > 200) {
     return NextResponse.json({ error: "名称必填，且不超过 200 字" }, { status: 400 });
@@ -37,9 +38,12 @@ export async function POST(req: NextRequest) {
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
     return NextResponse.json({ error: "价格须为 0-100000 的整数（单位：元）" }, { status: 400 });
   }
+  if (!Number.isInteger(sales) || sales < 0 || sales > 1000000) {
+    return NextResponse.json({ error: "销量须为 0-1000000 的整数" }, { status: 400 });
+  }
 
   const item = await prisma.product.create({
-    data: { name, type, desc, price, userId: session.id },
+    data: { name, type, desc, price, sales, userId: session.id },
   });
   return NextResponse.json(item, { status: 201 });
 }

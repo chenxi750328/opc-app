@@ -42,6 +42,7 @@ export default function ContentDashboard() {
   const [name, setName] = useState("");
   const [type, setType] = useState(TYPES[0]);
   const [price, setPrice] = useState("99");
+  const [sales, setSales] = useState("0");
   const [desc, setDesc] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -68,7 +69,7 @@ export default function ContentDashboard() {
     const res = await fetch("/api/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, type, price: Number(price), desc }),
+      body: JSON.stringify({ name, type, price: Number(price), sales: Number(sales) || 0, desc }),
     });
     setSaving(false);
     if (!res.ok) {
@@ -76,7 +77,7 @@ export default function ContentDashboard() {
       setFormError(j.error || "创建失败");
       return;
     }
-    setName(""); setDesc(""); setPrice("99"); setType(TYPES[0]);
+    setName(""); setDesc(""); setPrice("99"); setSales("0"); setType(TYPES[0]);
     setShowForm(false);
     await load();
   }
@@ -136,6 +137,11 @@ export default function ContentDashboard() {
             <div>
               <label className="block text-xs text-slate-400 mb-1">价格（元）</label>
               <input value={price} onChange={(e) => setPrice(e.target.value)} type="number" min="0" step="1"
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">已售数量</label>
+              <input value={sales} onChange={(e) => setSales(e.target.value)} type="number" min="0" step="1"
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500" />
             </div>
             <div>

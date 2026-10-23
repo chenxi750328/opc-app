@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
   const platform = typeof body?.platform === "string" ? body.platform.trim() : "";
   const price = Number(body?.price);
   const cost = Number(body?.cost);
+  const sales = body?.sales === undefined ? 0 : Number(body?.sales);
 
   if (!name || name.length > 100) {
     return NextResponse.json({ error: "名称必填，且不超过 100 字" }, { status: 400 });
@@ -40,9 +41,12 @@ export async function POST(req: NextRequest) {
   if (cost >= price) {
     return NextResponse.json({ error: "成本须低于售价，否则没有利润" }, { status: 400 });
   }
+  if (!Number.isInteger(sales) || sales < 0 || sales > 100000000) {
+    return NextResponse.json({ error: "销量须为 0–100000000 的整数" }, { status: 400 });
+  }
 
   const item = await prisma.ecommerceProduct.create({
-    data: { name, platform, price, cost, userId: session.id },
+    data: { name, platform, price, cost, sales, userId: session.id },
   });
   return NextResponse.json(item, { status: 201 });
 }

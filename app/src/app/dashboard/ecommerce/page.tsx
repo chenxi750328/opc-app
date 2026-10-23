@@ -28,6 +28,7 @@ export default function EcommercePage() {
   const [platform, setPlatform] = useState(PLATFORMS[0]);
   const [price, setPrice] = useState("29.99");
   const [cost, setCost] = useState("5.50");
+  const [sales, setSales] = useState("0");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -58,6 +59,7 @@ export default function EcommercePage() {
         platform,
         price: Math.round(Number(price) * 100),
         cost: Math.round(Number(cost) * 100),
+        sales: Math.max(0, Math.round(Number(sales) || 0)),
       }),
     });
     setSaving(false);
@@ -66,7 +68,7 @@ export default function EcommercePage() {
       setFormError(j.error || "创建失败");
       return;
     }
-    setName(""); setPrice("29.99"); setCost("5.50"); setPlatform(PLATFORMS[0]);
+    setName(""); setPrice("29.99"); setCost("5.50"); setSales("0"); setPlatform(PLATFORMS[0]);
     setShowForm(false);
     await load();
   }
@@ -131,6 +133,11 @@ export default function EcommercePage() {
             <div>
               <label className="block text-xs text-slate-400 mb-1">单件成本（美元）</label>
               <input value={cost} onChange={(e) => setCost(e.target.value)} type="number" min="0" step="0.01"
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">已售数量</label>
+              <input value={sales} onChange={(e) => setSales(e.target.value)} type="number" min="0" step="1"
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500" />
             </div>
           </div>

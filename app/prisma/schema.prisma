@@ -23,6 +23,7 @@ model User {
   ecomProducts  EcommerceProduct[]
   socialAccounts SocialAccount[]
   scheduleItems ScheduleItem[]
+  automationRuns AutomationRun[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -119,6 +120,20 @@ model ScheduleItem {
   updatedAt  DateTime @updatedAt
 
   @@index([userId, status])
+}
+
+model AutomationRun {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String   // 自动化名称：daily_report | ai_weekly_report | n8n_custom | ping
+  source     String   // 触发来源：页面 | n8n webhook
+  status     String   @default("成功") // 成功 | 失败
+  detail     String   // 执行结果摘要（JSON 文本，页面展示用）
+  durationMs Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // === Auth.js models ===

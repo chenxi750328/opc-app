@@ -50,7 +50,7 @@
 
 ```bash
 # 1. 启动 PostgreSQL + Dify
-cd ~/opc-stack
+cd ~/opc/stack
 docker compose -f dify-compose.yml up -d
 
 # 验证
@@ -68,7 +68,7 @@ curl -s http://127.0.0.1:5678         # n8n 首页
 ### 2.3 启动 Next.js 开发服务器
 
 ```bash
-cd ~/opc-app
+cd ~/opc/app
 
 # 创建 .env 配置文件
 cat > .env << 'EOF'
@@ -89,7 +89,7 @@ npx next dev -p 3100
 ### 2.4 项目结构
 
 ```
-opc-app/
+opc/
 ├── prisma/
 │   ├── schema.prisma        # 数据模型 (User/Project/ApiKey/Session)
 │   └── config.ts            # Prisma 7 配置
@@ -282,7 +282,7 @@ curl -b /tmp/opc-cookies -X POST http://127.0.0.1:3100/api/ai/chat \
 3. 创建 AI 应用 (聊天助手/Agent/工作流)
 4. 配置 DeepSeek 模型
 5. 发布 → 获取 API Key
-6. 将 API Key 配置到 opc-app .env 中
+6. 将 API Key 配置到 opc/app .env 中
 ```
 
 ---
@@ -293,7 +293,7 @@ curl -b /tmp/opc-cookies -X POST http://127.0.0.1:3100/api/ai/chat \
 1. 打开 Chrome → 地址栏输入 chrome://extensions
 2. 右上角打开「开发者模式」
 3. 点击「加载已解压的扩展程序」
-4. 选择目录: \\wsl$\Ubuntu-22.04\home\cx\opc-app\extension
+4. 选择目录: \\wsl$\Ubuntu-22.04\home\cx\opc\app\extension
 5. 插件出现在工具栏，点击即可使用
 6. 快捷键: Ctrl+Shift+O
 ```
@@ -304,7 +304,7 @@ curl -b /tmp/opc-cookies -X POST http://127.0.0.1:3100/api/ai/chat \
 
 ```bash
 # 1. 构建 Next.js
-cd ~/opc-app
+cd ~/opc/app
 npm run build
 
 # 2. 部署到 Vercel (推荐)

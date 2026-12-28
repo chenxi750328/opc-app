@@ -577,7 +577,7 @@ Dify 的 Agent 模式是**单 Agent + 工具调用**，适合"用户问→Agent 
 ```
 WSL2 Linux (Ubuntu 22.04)
 │
-├── Docker Compose (~/opc-stack/)
+├── Docker Compose (~/opc/stack/)
 │   ├── dify-compose.yml
 │   │   ├── dify-nginx      :3002 ← 用户入口
 │   │   ├── dify-web        :3000 (内部)
@@ -596,7 +596,7 @@ WSL2 Linux (Ubuntu 22.04)
 │   └── :3100 (Turbopack dev server)
 │
 └── 数据目录
-    ├── ~/opc-app/          (Next.js 源码)
+    ├── ~/opc/app/          (Next.js 源码)
     └── Docker volumes       (持久化数据)
 ```
 

@@ -50,3 +50,7 @@ npx next dev -p 3100
 - **AI**: Dify(本地部署,deepseek-chat)
 - **自动化**: n8n
 - **客服**: Chatwoot
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

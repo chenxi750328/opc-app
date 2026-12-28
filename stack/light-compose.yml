@@ -1,0 +1,88 @@
+# 轻量服务：Grafana + Listmonk + Plausible
+networks:
+  opc-net:
+    name: opc-net
+    external: true
+
+volumes:
+  grafana_data:
+  listmonk_pg:
+  listmonk_data:
+  plausible_pg:
+  plausible_ch:
+
+services:
+  # ─── Grafana 监控 ───
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin123
+      GF_INSTALL_PLUGINS: ""
+    volumes: [grafana_data:/var/lib/grafana]
+    networks: [opc-net]
+    ports: ["3004:3000"]
+    restart: unless-stopped
+
+  # ─── Listmonk 邮件营销 ───
+  listmonk-pg:
+    image: library/postgres:15-alpine
+    environment:
+      POSTGRES_USER: listmonk
+      POSTGRES_PASSWORD: listmonk123
+      POSTGRES_DB: listmonk
+    volumes: [listmonk_pg:/var/lib/postgresql/data]
+    networks: [opc-net]
+    ports: ["5436:5432"]
+    restart: unless-stopped
+
+  listmonk:
+    image: listmonk/listmonk:latest
+    environment:
+      LISTMONK_app__address: "0.0.0.0:9000"
+      LISTMONK_db__host: listmonk-pg
+      LISTMONK_db__port: 5432
+      LISTMONK_db__user: listmonk
+      LISTMONK_db__password: listmonk123
+      LISTMONK_db__database: listmonk
+    volumes: [listmonk_data:/listmonk/data]
+    networks: [opc-net]
+    ports: ["9000:9000"]
+    restart: unless-stopped
+    depends_on: [listmonk-pg]
+    command: ["./listmonk", "--install", "--yes", "--upgrade"]
+
+  # ─── Plausible 隐私友好分析 ───
+  plausible-pg:
+    image: library/postgres:15-alpine
+    environment:
+      POSTGRES_USER: plausible
+      POSTGRES_PASSWORD: plausible123
+      POSTGRES_DB: plausible
+    volumes: [plausible_pg:/var/lib/postgresql/data]
+    networks: [opc-net]
+    ports: ["5437:5432"]
+    restart: unless-stopped
+    command: postgres -c max_connections=50
+
+  plausible-clickhouse:
+    image: clickhouse/clickhouse-server:24-alpine
+    volumes: [plausible_ch:/var/lib/clickhouse]
+    networks: [opc-net]
+    ports: ["8123:8123"]
+    restart: unless-stopped
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+
+  plausible:
+    image: plausible/analytics:latest
+    environment:
+      BASE_URL: http://localhost:8000
+      SECRET_KEY_BASE: plausible-secret-key-change-me-64chars-minimum-length
+      DATABASE_URL: postgres://plausible:plausible123@plausible-pg:5432/plausible
+      CLICKHOUSE_DATABASE_URL: http://plausible-clickhouse:8123/plausible
+      DISABLE_REGISTRATION: "false"
+    networks: [opc-net]
+    ports: ["8000:8000"]
+    restart: unless-stopped
+    depends_on: [plausible-pg, plausible-clickhouse]
+

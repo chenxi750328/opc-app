@@ -1,0 +1,54 @@
+_format_version: "2.1"
+_transform: true
+
+services:
+  - name: auth
+    url: http://supabase-auth:9999
+    routes:
+      - name: auth
+        strip_path: true
+        paths: ["/auth"]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config:
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+
+  - name: rest
+    url: http://supabase-rest:3000
+    routes:
+      - name: rest
+        strip_path: true
+        paths: ["/rest"]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config:
+          hide_credentials: false
+
+  - name: realtime
+    url: http://supabase-realtime:4000
+    routes:
+      - name: realtime
+        strip_path: true
+        paths: ["/realtime"]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config:
+          hide_credentials: false
+
+  - name: storage
+    url: http://supabase-storage:5000
+    routes:
+      - name: storage
+        strip_path: true
+        paths: ["/storage"]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config:
+          hide_credentials: false

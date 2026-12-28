@@ -1,0 +1,94 @@
+# Supabase standalone compose — 追加到 opc-net 网络
+networks:
+  opc-net:
+    name: opc-net
+    external: true
+
+volumes:
+  supabase_db:
+  supabase_storage:
+
+services:
+  # PostgreSQL with Supabase extensions
+  supabase-db:
+    image: supabase/postgres:15.8.1.047
+    environment:
+      POSTGRES_PASSWORD: supabase123
+    volumes: [supabase_db:/var/lib/postgresql/data]
+    networks: [opc-net]
+    ports: ["5434:5432"]
+    restart: unless-stopped
+
+  # Auth (GoTrue)
+  supabase-auth:
+    image: supabase/gotrue:v2.164.0
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:8001
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: "postgres://supabase_auth_admin:supabase123@supabase-db:5432/postgres"
+      GOTRUE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-chars
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_SITE_URL: http://localhost:8001
+      GOTRUE_URI_ALLOW_LIST: ""
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_SMS_AUTOCONFIRM: "true"
+    networks: [opc-net]
+    ports: ["9999:9999"]
+    restart: unless-stopped
+    depends_on: [supabase-db]
+
+  # REST API (PostgREST)
+  supabase-rest:
+    image: postgrest/postgrest:v12.2.3
+    environment:
+      PGRST_DB_URI: postgres://authenticator:supabase123@supabase-db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-chars
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+    networks: [opc-net]
+    ports: ["3003:3000"]
+    restart: unless-stopped
+    depends_on: [supabase-db]
+
+  # Studio and Meta skipped (image not available on mirror)
+  # Use Supabase JS SDK or REST API directly
+
+  # Storage
+  supabase-storage:
+    image: supabase/storage-api:v1.14.5
+    environment:
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvY2FsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MjAwMDAwMDAwMH0.dummy
+      SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvY2FsIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwfQ.dummy2
+      POSTGREST_URL: http://supabase-rest:3000
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-chars
+      DATABASE_URL: postgres://supabase_storage_admin:supabase123@supabase-db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: local
+      GLOBAL_S3_BUCKET: stub
+    volumes: [supabase_storage:/var/lib/storage]
+    networks: [opc-net]
+    ports: ["5003:5000"]
+    restart: unless-stopped
+    depends_on: [supabase-db, supabase-rest]
+
+  # Kong API Gateway
+  supabase-kong:
+    image: kong:2.8.1
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+    volumes:
+      - ./kong.yml:/var/lib/kong/kong.yml:ro
+    networks: [opc-net]
+    ports: ["8001:8000", "8443:8443"]
+    restart: unless-stopped

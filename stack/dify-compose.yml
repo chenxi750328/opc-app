@@ -1,0 +1,156 @@
+networks:
+  opc-net:
+    external: true
+    name: opc-net
+services:
+  dify-api:
+    depends_on:
+    - dify-pg
+    - dify-redis
+    - dify-weaviate
+    environment:
+      CELERY_BROKER_URL: redis://dify-redis:6379/1
+      DB_DATABASE: dify
+      DB_HOST: dify-pg
+      DB_PASSWORD: opc123
+      DB_PORT: 5432
+      DB_USERNAME: opc
+      INIT_PASSWORD: admin123
+      INNER_API_KEY_FOR_PLUGIN: inner-api-key
+      LOG_LEVEL: INFO
+      MODE: api
+      PLUGIN_DAEMON_KEY: plugin-daemon-key
+      PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5003
+      REDIS_HOST: dify-redis
+      REDIS_PASSWORD: ''
+      REDIS_PORT: 6379
+      SECRET_KEY: dify-secret-key-change-in-production-32charmin
+      STORAGE_LOCAL_PATH: storage
+      STORAGE_TYPE: local
+      VECTOR_STORE: weaviate
+      WEAVIATE_API_KEY: WVF5YThaHlkYwhGUSmCRgsZ3
+      WEAVIATE_ENDPOINT: http://dify-weaviate:8080
+    image: langgenius/dify-api:1.4.0
+    networks:
+    - opc-net
+    ports:
+    - 5002:5001
+    restart: unless-stopped
+    volumes:
+    - dify_storage:/app/api/storage
+  dify-nginx:
+    depends_on:
+    - dify-web
+    - dify-api
+    image: library/nginx:alpine
+    networks:
+    - opc-net
+    ports:
+    - 3002:80
+    restart: unless-stopped
+    volumes:
+    - ./nginx-dify.conf:/etc/nginx/conf.d/default.conf:ro
+    - ./dify-fix.js:/usr/share/nginx/html/dify-fix.js:ro
+  dify-pg:
+    environment:
+      POSTGRES_DB: dify
+      POSTGRES_PASSWORD: opc123
+      POSTGRES_USER: opc
+    image: library/postgres:15-alpine
+    networks:
+    - opc-net
+    ports:
+    - 5435:5432
+    restart: unless-stopped
+    volumes:
+    - dify_pg:/var/lib/postgresql/data
+  dify-plugin-daemon:
+    environment:
+      DB_DATABASE: dify
+      DB_HOST: dify-pg
+      DB_PASSWORD: opc123
+      DB_PORT: '5432'
+      DB_USERNAME: opc
+      PLUGIN_WORKING_PATH: /app/storage/cwd
+      PLUGIN_REMOTE_INSTALLING_HOST: 0.0.0.0
+      PLUGIN_REMOTE_INSTALLING_PORT: '5003'
+      REDIS_HOST: dify-redis
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: ''
+      SERVER_KEY: plugin-daemon-key
+      DIFY_INNER_API_URL: http://dify-api:5001
+      DIFY_INNER_API_KEY: inner-api-key
+      SERVER_PORT: '5003'
+    image: langgenius/dify-plugin-daemon:0.4.1-local
+    networks:
+    - opc-net
+    restart: unless-stopped
+    volumes:
+    - dify_plugin_daemon:/app/storage
+  dify-redis:
+    image: library/redis:7-alpine
+    networks:
+    - opc-net
+    ports:
+    - 6381:6379
+    restart: unless-stopped
+    volumes:
+    - dify_redis:/data
+  dify-weaviate:
+    environment:
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: WVF5YThaHlkYwhGUSmCRgsZ3
+      AUTHENTICATION_APIKEY_ENABLED: 'true'
+      AUTHENTICATION_APIKEY_USERS: dify@opc.local
+      CLUSTER_HOSTNAME: node1
+    image: semitechnologies/weaviate:1.24.5
+    networks:
+    - opc-net
+    restart: unless-stopped
+    volumes:
+    - dify_weaviate:/var/lib/weaviate
+  dify-web:
+    environment:
+    - CONSOLE_API_URL=
+    - APP_API_URL=
+    image: langgenius/dify-web:1.4.0
+    networks:
+    - opc-net
+    restart: unless-stopped
+  dify-worker:
+    depends_on:
+    - dify-pg
+    - dify-redis
+    - dify-weaviate
+    environment:
+      CELERY_BROKER_URL: redis://dify-redis:6379/1
+      DB_DATABASE: dify
+      DB_HOST: dify-pg
+      DB_PASSWORD: opc123
+      DB_PORT: 5432
+      DB_USERNAME: opc
+      INNER_API_KEY_FOR_PLUGIN: inner-api-key
+      LOG_LEVEL: INFO
+      MODE: worker
+      PLUGIN_DAEMON_KEY: plugin-daemon-key
+      PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5003
+      REDIS_HOST: dify-redis
+      REDIS_PASSWORD: ''
+      REDIS_PORT: 6379
+      SECRET_KEY: dify-secret-key-change-in-production-32charmin
+      STORAGE_LOCAL_PATH: storage
+      STORAGE_TYPE: local
+      VECTOR_STORE: weaviate
+      WEAVIATE_API_KEY: WVF5YThaHlkYwhGUSmCRgsZ3
+      WEAVIATE_ENDPOINT: http://dify-weaviate:8080
+    image: langgenius/dify-api:1.4.0
+    networks:
+    - opc-net
+    restart: unless-stopped
+    volumes:
+    - dify_storage:/app/api/storage
+volumes:
+  dify_pg: null
+  dify_plugin_daemon: null
+  dify_redis: null
+  dify_storage: null
+  dify_weaviate: null

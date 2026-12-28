@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+build/
+.env
+.env*.local
+*.tsbuildinfo
+.venv/
+.venv-playwright/
+__pycache__/
+*.pem
+.DS_Store
+npm-debug.log*

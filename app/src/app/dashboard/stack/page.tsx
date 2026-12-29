@@ -47,7 +47,7 @@ const stack = [
 ];
 
 const cmds = [
-  { cmd: "cd opc-app && npx next dev -p 3100", desc: "启动 SaaS 前端" },
+  { cmd: "cd ~/opc/app && npx next dev -p 3100", desc: "启动 SaaS 前端" },
   { cmd: "docker compose up -d dify-nginx", desc: "启动 Dify" },
   { cmd: "docker compose up -d n8n", desc: "启动 n8n 自动化" },
   { cmd: "npx prisma migrate dev", desc: "数据库迁移" },
